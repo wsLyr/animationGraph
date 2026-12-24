@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/flowcanvas.tsx","./src/components/nodepalette.tsx","./src/components/previewpanel.tsx","./src/components/propertypanel.tsx","./src/components/timelinepanel.tsx","./src/graph/performancenode.tsx","./src/graph/document-sync.ts","./src/preview/bridge.ts","./src/store/editor-store.ts"],"version":"5.9.3"}

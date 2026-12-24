@@ -1,0 +1,151 @@
+{
+  "id": "monkey_king_capture_v1",
+  "name": "MonkeyKing 捕获表演（ani-graph 资源）",
+  "version": 1,
+  "entry": "start",
+  "resources": [
+    {
+      "id": "spine.boss.main",
+      "kind": "spine",
+      "name": "MonkeyKing",
+      "path": "resources/MonkeyKing",
+      "animations": ["enter", "idle", "attack", "win"],
+      "duration": 1.2
+    },
+    {
+      "id": "sfx.boss.enter",
+      "kind": "sound",
+      "name": "MonkeyKingIntro",
+      "path": "resources/MonkeyKingIntro",
+      "duration": 1
+    },
+    {
+      "id": "sfx.boss.attack",
+      "kind": "sound",
+      "name": "MonkeyKingDiceUp",
+      "path": "resources/MonkeyKingDiceUp",
+      "duration": 0.8
+    },
+    {
+      "id": "sfx.boss.win",
+      "kind": "sound",
+      "name": "MonkeyKingShow1",
+      "path": "resources/MonkeyKingShow1",
+      "duration": 1
+    },
+    {
+      "id": "vfx.boss.light",
+      "kind": "effect",
+      "name": "Dise",
+      "path": "resources/Dise",
+      "duration": 1
+    },
+    {
+      "id": "vfx.boss.explode",
+      "kind": "effect",
+      "name": "NumFX",
+      "path": "resources/NumFX",
+      "duration": 0.8
+    }
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "type": "Start",
+      "label": "开始",
+      "params": {},
+      "next": ["boss_enter"],
+      "position": { "x": 80, "y": 180 }
+    },
+    {
+      "id": "boss_enter",
+      "type": "PlaySpine",
+      "label": "登场",
+      "params": {
+        "resourceId": "spine.boss.main",
+        "animation": "enter",
+        "loop": false,
+        "waitComplete": true,
+        "duration": 1.2
+      },
+      "next": ["intro_parallel"],
+      "position": { "x": 320, "y": 180 }
+    },
+    {
+      "id": "intro_parallel",
+      "type": "Parallel",
+      "label": "登场并行",
+      "params": { "then": "boss_timeline" },
+      "next": ["enter_light", "enter_sfx"],
+      "position": { "x": 580, "y": 180 }
+    },
+    {
+      "id": "enter_light",
+      "type": "SpawnEffect",
+      "label": "光效 Dise",
+      "params": { "resourceId": "vfx.boss.light", "duration": 1, "waitComplete": true },
+      "next": [],
+      "position": { "x": 840, "y": 60 }
+    },
+    {
+      "id": "enter_sfx",
+      "type": "PlaySound",
+      "label": "Intro 音效",
+      "params": {
+        "resourceId": "sfx.boss.enter",
+        "waitComplete": true,
+        "duration": 1,
+        "volume": 1
+      },
+      "next": [],
+      "position": { "x": 840, "y": 280 }
+    },
+    {
+      "id": "boss_timeline",
+      "type": "Timeline",
+      "label": "表演时间轴",
+      "params": {
+        "duration": 3.5,
+        "tracks": [
+          {
+            "id": "track_spine",
+            "name": "MonkeyKing",
+            "type": "spine",
+            "clips": [
+              { "id": "clip_idle", "start": 0, "duration": 0.8, "resourceId": "spine.boss.main", "animation": "idle" },
+              { "id": "clip_attack", "start": 0.8, "duration": 0.9, "resourceId": "spine.boss.main", "animation": "attack" },
+              { "id": "clip_win", "start": 1.7, "duration": 1.8, "resourceId": "spine.boss.main", "animation": "win" }
+            ]
+          },
+          {
+            "id": "track_effect",
+            "name": "特效",
+            "type": "effect",
+            "clips": [
+              { "id": "clip_explode", "start": 0.8, "duration": 0.9, "resourceId": "vfx.boss.explode" }
+            ]
+          },
+          {
+            "id": "track_sound",
+            "name": "音效",
+            "type": "sound",
+            "clips": [
+              { "id": "clip_attack_sfx", "start": 0.8, "duration": 0.8, "resourceId": "sfx.boss.attack" },
+              { "id": "clip_win_sfx", "start": 1.7, "duration": 1, "resourceId": "sfx.boss.win" }
+            ]
+          }
+        ]
+      },
+      "next": ["end"],
+      "position": { "x": 1100, "y": 180 }
+    },
+    {
+      "id": "end",
+      "type": "End",
+      "label": "结束",
+      "params": {},
+      "next": [],
+      "position": { "x": 1360, "y": 180 }
+    }
+  ]
+}

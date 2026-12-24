@@ -1,0 +1,201 @@
+import { GRAPH_VERSION } from './types.js';
+import type { PerformanceGraph, ResourceRef } from './types.js';
+
+export const SAMPLE_RESOURCES: ResourceRef[] = [
+  {
+    id: 'spine.boss.main',
+    kind: 'spine',
+    name: 'Boss 主体',
+    path: 'spines/boss/boss_main',
+    animations: ['enter', 'idle', 'attack', 'win'],
+    duration: 1.2,
+  },
+  {
+    id: 'sfx.boss.enter',
+    kind: 'sound',
+    name: 'Boss 出场音效',
+    path: 'sounds/boss_enter',
+    duration: 0.8,
+  },
+  {
+    id: 'sfx.boss.attack',
+    kind: 'sound',
+    name: 'Boss 攻击音效',
+    path: 'sounds/boss_attack',
+    duration: 0.6,
+  },
+  {
+    id: 'sfx.boss.win',
+    kind: 'sound',
+    name: '中奖音效',
+    path: 'sounds/boss_win',
+    duration: 1,
+  },
+  {
+    id: 'sfx.reward.coin',
+    kind: 'sound',
+    name: '金币飞行',
+    path: 'sounds/coin_fly',
+    duration: 1.2,
+  },
+  {
+    id: 'vfx.boss.light',
+    kind: 'effect',
+    name: '登场光效',
+    path: 'effects/boss_light',
+    duration: 1,
+  },
+  {
+    id: 'vfx.boss.explode',
+    kind: 'effect',
+    name: '攻击爆炸',
+    path: 'effects/boss_explode',
+    duration: 0.8,
+  },
+  {
+    id: 'vfx.reward.coin',
+    kind: 'effect',
+    name: '金币特效',
+    path: 'effects/coin_burst',
+    duration: 1.4,
+  },
+];
+
+/** 美术流程级 Boss 捕获示例（与编辑器默认图一致） */
+export const SAMPLE_BOSS_CAPTURE: PerformanceGraph = {
+  id: 'boss_capture_v1',
+  name: 'Boss 捕获表演',
+  version: GRAPH_VERSION,
+  entry: 'start',
+  resources: SAMPLE_RESOURCES,
+  nodes: [
+    {
+      id: 'start',
+      type: 'Start',
+      label: '开始捕获',
+      params: {},
+      next: ['boss_enter'],
+      position: { x: 80, y: 180 },
+    },
+    {
+      id: 'boss_enter',
+      type: 'PlaySpine',
+      label: 'Boss 登场',
+      params: {
+        resourceId: 'spine.boss.main',
+        animation: 'enter',
+        loop: false,
+        waitComplete: true,
+        duration: 1,
+      },
+      next: ['intro_parallel'],
+      position: { x: 320, y: 180 },
+    },
+    {
+      id: 'intro_parallel',
+      type: 'Parallel',
+      label: '登场并行',
+      params: { then: 'boss_timeline' },
+      next: ['enter_light', 'enter_sfx'],
+      position: { x: 580, y: 180 },
+    },
+    {
+      id: 'enter_light',
+      type: 'SpawnEffect',
+      label: '光效出现',
+      params: { resourceId: 'vfx.boss.light', duration: 1, waitComplete: true },
+      next: [],
+      position: { x: 840, y: 60 },
+    },
+    {
+      id: 'enter_sfx',
+      type: 'PlaySound',
+      label: '出场音效',
+      params: {
+        resourceId: 'sfx.boss.enter',
+        waitComplete: true,
+        duration: 0.8,
+        volume: 1,
+      },
+      next: [],
+      position: { x: 840, y: 280 },
+    },
+    {
+      id: 'boss_timeline',
+      type: 'Timeline',
+      label: 'Boss 表演',
+      params: {
+        duration: 3.5,
+        tracks: [
+          {
+            id: 'track_spine',
+            name: '动画',
+            type: 'spine',
+            clips: [
+              { id: 'clip_idle', start: 0, duration: 0.7, resourceId: 'spine.boss.main', animation: 'idle' },
+              { id: 'clip_attack', start: 0.7, duration: 0.8, resourceId: 'spine.boss.main', animation: 'attack' },
+              { id: 'clip_win', start: 1.5, duration: 2, resourceId: 'spine.boss.main', animation: 'win' },
+            ],
+          },
+          {
+            id: 'track_effect',
+            name: '特效',
+            type: 'effect',
+            clips: [
+              { id: 'clip_explode', start: 0.7, duration: 0.8, resourceId: 'vfx.boss.explode' },
+              { id: 'clip_coin_fx', start: 1.5, duration: 1.4, resourceId: 'vfx.reward.coin' },
+            ],
+          },
+          {
+            id: 'track_sound',
+            name: '音效',
+            type: 'sound',
+            clips: [
+              { id: 'clip_attack_sfx', start: 0.7, duration: 0.6, resourceId: 'sfx.boss.attack' },
+              { id: 'clip_win_sfx', start: 1.5, duration: 1, resourceId: 'sfx.boss.win' },
+            ],
+          },
+        ],
+      },
+      next: ['reward_seq'],
+      position: { x: 1120, y: 180 },
+    },
+    {
+      id: 'reward_seq',
+      type: 'Sequence',
+      label: '奖励展示',
+      params: { then: 'end' },
+      next: ['wait_reward', 'coin_sfx'],
+      position: { x: 1380, y: 180 },
+    },
+    {
+      id: 'wait_reward',
+      type: 'Wait',
+      label: '展示倍数',
+      params: { mode: 'time', duration: 0.8, event: '' },
+      next: [],
+      position: { x: 1640, y: 80 },
+    },
+    {
+      id: 'coin_sfx',
+      type: 'PlaySound',
+      label: '金币飞行',
+      params: {
+        resourceId: 'sfx.reward.coin',
+        waitComplete: true,
+        duration: 1.2,
+        volume: 1,
+      },
+      next: [],
+      position: { x: 1640, y: 260 },
+    },
+    {
+      id: 'end',
+      type: 'End',
+      label: '表演结束',
+      params: {},
+      next: [],
+      position: { x: 1900, y: 180 },
+    },
+  ],
+};

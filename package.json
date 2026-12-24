@@ -1,0 +1,22 @@
+{
+  "name": "animation-graph",
+  "private": true,
+  "version": "0.1.0",
+  "description": "捕鱼捕获表演：流程图 + 时间轴 + Cocos 预览",
+  "scripts": {
+    "dev": "pnpm --filter @animation-graph/editor dev",
+    "dev:editor": "npm run dev --prefix apps/editor",
+    "build": "pnpm -r build",
+    "build:cocos-runtime": "npm run build --prefix packages/schema && npm run build --prefix packages/runtime && esbuild preview/cocos/runtime-entry.ts --bundle --format=iife --global-name=__ANIMATION_GRAPH_RUNTIME__ --outfile=preview/cocos/runtime/performance-runtime.js --platform=browser --target=es2020",
+    "sync:ani-graph-runtime": "npm run build:cocos-runtime && node -e \"const fs=require('fs');const p='preview/cocos/runtime/';const d='D:/workspace/ani-graph/assets/performance-preview/runtime/';for(const f of ['performance-runtime.js','performance-runtime.cocos.d.ts'])fs.copyFileSync(p+f,d+f);console.log('synced',d);\"",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "packageManager": "pnpm@9.15.0"
+}
